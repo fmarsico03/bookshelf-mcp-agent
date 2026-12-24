@@ -1,0 +1,5 @@
+fastmcp>=3,<4
+langchain>=1.7,<2
+langchain-mcp-adapters>=0.3.2,<0.4
+langchain-google-genai>=4.6,<5
+python-dotenv>=1.2,<2

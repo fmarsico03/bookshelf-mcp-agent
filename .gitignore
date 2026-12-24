@@ -1,0 +1,4 @@
+database/bookshelf.db
+  .env
+  venv/
+  __pycache__/
