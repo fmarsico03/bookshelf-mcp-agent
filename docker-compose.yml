@@ -1,0 +1,32 @@
+services:
+  mcp:
+    build:
+      context: .
+      dockerfile: dockerfile
+    image: bookshelf-mcp-agent
+    environment:
+      FASTMCP_HOST: 0.0.0.0 # para que se pueda acceder desde fuera del contenedor
+    ports:
+      - "127.0.0.1:8000:8000" # solo desde esta máquina: el server no pide login
+    volumes:
+      - ./database:/app/database # la base queda en tu disco, visible para DBeaver
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8000), 2).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  agent:
+    image: bookshelf-mcp-agent
+    pull_policy: never
+    command: ["python", "-m", "agent.main"]
+    profiles: ["chat"] # no arranca con "docker compose up"
+    env_file: .env
+    environment:
+      MCP_URL: http://mcp:8000/mcp
+      OLLAMA_BASE_URL: http://host.docker.internal:11434 # el Ollama de tu máquina
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      mcp:
+        condition: service_healthy
